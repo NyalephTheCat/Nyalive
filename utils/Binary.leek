@@ -1,0 +1,141 @@
+/*
+
+- Stocker des cellules
+- union, intersection, difference
+- dilation, erosion
+- Recuperer les cellules
+
+*/
+
+class BinMap {
+    static BigInteger ALL = (1L << 614) - 1;
+    static BigInteger OBS = BinMap.fromCellIds(getObstacles());
+    static BigInteger WALK = BinMap.neg(OBS);
+
+    static BigInteger EVEN = 0x7fffc0000ffff80001ffff00003fffe00007fffc0000ffff80001ffff00003fffe00007fffc0000ffff80001ffff00003fffe00007fffc0000ffff80001ffff00003fffe00007fffc0000L;
+    static BigInteger ODD = 0x1ffff80003ffff00007fffe0000ffffc0001ffff80003ffff00007fffe0000ffffc0001ffff80003ffff00007fffe0000ffffc0001ffff80003ffff00007fffe0000ffffc0001ffff80003ffffL;
+
+    static BigInteger LEFT =  0x80000000100000000200000000400000000800000001000000002000000004000000008000000010000000020000000040000000080000000100000000200000000400000000800000001L;
+    static BigInteger RIGHT = 0x1000000002000000004000000008000000010000000020000000040000000080000000100000000200000000400000000800000001000000002000000004000000008000000010000000020000L;
+    static BigInteger NEG_LEFT = neg(LEFT);
+    static BigInteger NEG_RIGHT = neg(RIGHT);
+
+    static BigInteger BORDER = 0xffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001fffeL;
+
+
+    static BigInteger fromCellIds(Set<integer>|Array<integer>|Interval cellIds) {
+        BigInteger out = 0L;
+        for (var cellId in cellIds) {
+            out |= (1L << cellId);
+        }
+        return out;
+    }
+
+    static BigInteger fromCellId(integer id) {
+        return 1L << id;
+    }
+
+    static Set<integer> toSetIds(BigInteger grid) {
+        Set<integer> out = <>;
+        while (grid) {
+            integer cellId = trailingZeros(grid);
+            grid &= neg(1L << cellId);
+            setPut(out, cellId);
+        }
+        return out;
+    }
+
+    static Array<integer> toArrayIds(BigInteger grid) {
+        Array<integer> out = [];
+        while (grid) {
+            integer cellId = trailingZeros(grid);
+            grid &= neg(1L << cellId);
+            push(out, cellId);
+        }
+        return out;
+    }
+
+    static BigInteger union(BigInteger a, BigInteger b) {
+        return a | b;
+    }
+
+    static BigInteger intersection(BigInteger a, BigInteger b) {
+        return a & b;
+    }
+
+    static BigInteger neg(BigInteger a) {
+        return ~a & BinMap.ALL;
+    }
+
+    static BigInteger dilate(BigInteger cells) {
+        BigInteger notLeft = cells & NEG_LEFT;
+        BigInteger notRight = cells & NEG_RIGHT;
+
+        return cells | 
+            (notRight << 18) 
+            | (notLeft << 17) 
+            | (notLeft >> 18) 
+            | (notRight >> 17);
+    }
+
+    static BigInteger dilate(BigInteger cells, integer n) {
+        for (var _ in [0..n]) {
+            cells = dilate(cells);
+        }
+        return cells;
+    }
+
+    static BigInteger erode(BigInteger cells) {
+        BigInteger notLeft = cells & NEG_LEFT;
+        BigInteger notRight = cells & NEG_RIGHT;
+
+        return cells & (cells ^ neg( 
+            (notRight << 18) 
+            & (notLeft << 17) 
+            & (notLeft >> 18) 
+            & (notRight >> 17)));
+    }
+
+    static BigInteger erodeB(BigInteger cells) {
+        return erode(cells) | BinMap.BORDER;
+    }
+
+    static BigInteger erode(BigInteger cells, integer n) {
+        for (var _ in [0..n]) {
+            cells = erode(cells);
+        }
+        return cells;
+    }
+
+    static BigInteger erodeB(BigInteger cells, integer n) {
+        for (var _ in [0..n]) {
+            cells = erodeB(cells);
+        }
+        return cells;
+    }
+
+    static BigInteger close(BigInteger cells, integer n = 1) {
+        return erode(dilate(cells, n), n);
+    }
+
+    static BigInteger open(BigInteger cells, integer n = 1) {
+        return dilate(erode(cells, n), n);
+    }
+
+    static BigInteger closeB(BigInteger cells, integer n = 1) {
+        return erodeB(dilate(cells, n), n);
+    }
+
+    static BigInteger openB(BigInteger cells, integer n = 1) {
+        return dilate(erodeB(cells, n), n);
+    }
+}
+
+/**
+
+//cas 1, N est pair :
+acc[N] |= (acc[N-1] | acc[N+1] | (acc[N-1] >> 1) | (acc[N+1] >> 1)) & obs[N]
+//cas 2, N est impair :
+acc[N] |= (acc[N-1] | acc[N+1] | (acc[N-1] << 1) | (acc[N+1] << 1)) & obs[N]
+
+*/

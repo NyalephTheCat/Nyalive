@@ -1,0 +1,50 @@
+// @strict
+include("utils/Binary.leek")
+include("utils/Accessible.leek")
+include("utils/Targetable.leek")
+
+include("models/Item.leek")
+
+// mark(BinMap.toArrayIds(BinMap.WALK), COLOR_GREEN);
+// mark(BinMap.toArrayIds(BinMa p.OBS), COLOR_RED);
+
+var enemy = getNearestEnemy();
+var sesWeapons = arrayMap(getWeapons(enemy)!, Item.get);
+
+debug(sesWeapons);
+
+BigInteger access = Accessible.get(BinMap.fromCellId(getCell(enemy)!), getMP(enemy)!, 0L)
+BigInteger danger = 0L;
+
+for (Item weapon in sesWeapons) {
+    danger |= Targetable.hitable(access, weapon);
+}
+
+mark(BinMap.toArrayIds(danger), COLOR_RED);
+
+
+BigInteger myAccess = Accessible.get(BinMap.fromCellId(getCell()!), getMP(), 0L);
+
+mark(BinMap.toArrayIds(myAccess), COLOR_GREEN);
+
+BigInteger potentiallyDanger = myAccess & danger;
+mark(BinMap.toArrayIds(potentiallyDanger), 0xFFFF00);
+
+var bestCell;
+var bestDist;
+
+for (var cell in BinMap.toArrayIds(myAccess & BinMap.neg(potentiallyDanger))) {
+    var dist = getCellDistance(cell, getCell(enemy));
+
+    if (dist < bestDist || bestDist == null) {
+        bestDist = dist;
+        bestCell = cell;
+    }
+}
+
+mark(bestCell, 0x00FFFF);
+
+moveTowardCell(bestCell);
+
+
+// useChip(CHIP_BANDAGE, getNearestEnemy());

@@ -1,0 +1,31 @@
+include("Binary.leek")
+
+class Accessible {
+    static BigInteger get(BigInteger origins, integer dist, BigInteger obs) {
+        obs |= BinMap.OBS;
+        BigInteger walkable = BinMap.neg(obs);
+
+        for (var _ in [0..dist[) {
+            origins = BinMap.dilate(origins) & walkable; 
+        }
+
+        return origins;
+    }
+
+    static Array<BigInteger> getWithDist(BigInteger origins, integer dist, BigInteger obs) {
+        Array<BigInteger> result = [origins];
+
+        obs |= BinMap.OBS;
+        BigInteger walkable = BinMap.neg(obs);
+
+        for (var _ in [0..dist[) {
+            var acc = BinMap.dilate(origins) & walkable
+
+            push(result, acc & BinMap.neg(origins));
+
+            origins = acc;
+        }
+
+        return result;
+    }
+}

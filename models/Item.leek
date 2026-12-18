@@ -1,0 +1,46 @@
+class Item {
+    private static Map<integer, Item> ALL = [:];
+    
+    protected integer id;
+    protected string name;
+
+    integer minRange;
+    integer maxRange;
+    Interval range;
+
+    boolean los;
+
+    protected constructor(integer id) {
+        this.id = id;
+
+        // TODO: Initialize in subclass
+    }
+
+    static Item get(integer id) {
+        if (isWeapon(id)) {
+            ALL[id] = Weapon(id);
+        }
+        else {
+            ALL[id] = Item(id);
+        }
+        return ALL[id]!;
+    }
+
+    string string() {
+        return this.class.name + " " + this.name + " #" + this.id; 
+    }
+}
+
+class Weapon extends Item {
+    constructor(integer id) {
+        super(id);
+
+        this.name = getWeaponName(id);
+
+        this.minRange = getWeaponMinRange(id);
+        this.maxRange = getWeaponMaxRange(id);
+        this.range = [minRange..maxRange];
+
+        this.los = weaponNeedLos(id);
+    }
+}

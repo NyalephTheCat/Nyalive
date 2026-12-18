@@ -1,0 +1,23 @@
+/**
+ * @brief A representation of a cell
+ **/
+class Cell {
+    private integer id;
+
+    private integer x;
+    private integer y;
+    private boolean isWall;
+
+    constructor(integer id) {
+        this.id = id;
+
+        this.x = getCellX(id);
+        this.y = getCellY(id);
+
+        this.isWall = isObstacle(id);
+    }
+
+    string string() {
+        return this.class.name + " #" + id + " { x = " + this.x + ", y = " + this.y + "}";
+    }
+}

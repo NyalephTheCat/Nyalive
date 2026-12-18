@@ -1,0 +1,25 @@
+include("Binary.leek")
+
+class Targetable {
+    static Map<integer, BigInteger> get(BigInteger from, Item item) {
+        Map<integer, BigInteger> targetable = [:];
+
+        for (integer cell in BinMap.toSetIds(from)) {
+            BigInteger origin = BinMap.fromCellId(cell);
+            // Chaque cellule accessible
+            targetable[cell] = BinMap.dilate(origin, item.minRange) ^ BinMap.dilate(origin, item.maxRange);
+        }
+
+        return targetable;
+    }
+
+    static BigInteger hitable(BigInteger from, Item item) {
+        BigInteger hit = 0L;
+        for (integer cell in BinMap.toSetIds(from)) {
+            BigInteger origin = BinMap.fromCellId(cell);
+            // Chaque cellule accessible
+            hit |= BinMap.dilate(origin, item.minRange) ^ BinMap.dilate(origin, item.maxRange);
+        }
+        return hit;
+    }
+}
