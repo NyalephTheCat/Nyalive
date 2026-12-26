@@ -2,7 +2,7 @@
 
 - Stocker des cellules
 - union, intersection, difference
-- dilation, erosion
+- dilatation, erosion
 - Recuperer les cellules
 
 */
